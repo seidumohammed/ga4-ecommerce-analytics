@@ -4,12 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GA4 E-commerce Analytics Dashboard</title>
-  <script src="https://cdn.jsdelivr.net/npm/vega@5.30.0"></script>
-  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5.21.0"></script>
-  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6.26.0"></script>
+  <!-- The data downloads first. The figures and tables do not wait for the chart libraries. -->
+  <link rel="preload" href="data/traffic_daily.json" as="fetch" crossorigin />
+  <link rel="preload" href="data/funnel_daily.json" as="fetch" crossorigin />
+  <link rel="preload" href="data/spend_daily.json" as="fetch" crossorigin />
+  <link rel="preload" href="data/products.json" as="fetch" crossorigin />
+  <link rel="preload" href="data/retention.json" as="fetch" crossorigin />
+  <link rel="preload" href="data/data_quality.json" as="fetch" crossorigin />
+  <script defer src="vendor/vega.min.js"></script>
+  <script defer src="vendor/vega-lite.min.js"></script>
+  <script defer src="vendor/vega-embed.min.js"></script>
   <style>
     :root { --bg:#f5f3ee; --card:#ffffff; --ink:#1d2a2a; --muted:#5f6f6f; --line:#dedad0; --accent:#0f766e; --accent2:#b45309; --good:#15803d; --bad:#b91c1c; }
     * { box-sizing: border-box; }
+    [id^="chart-"]:empty { min-height: 230px; display: grid; place-items: center; }
+    [id^="chart-"]:empty::after { content: "Loading the chart…"; color: var(--muted); }
     body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
     header { padding:18px 24px 6px; max-width:1280px; margin:0 auto; }
     h1 { margin:0; font-size:22px; }
@@ -130,7 +139,9 @@ const fmtPct = (n, d = 1) => (100 * n).toFixed(d) + "%";
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); kids.forEach((k) => e.append(k)); return e; };
 const VL = { config: { font: "system-ui, sans-serif", axis: { labelColor: "#5f6f6f", titleColor: "#5f6f6f", gridColor: "#ece9e1", domainColor: "#dedad0" },
              view: { stroke: null }, legend: { labelColor: "#1d2a2a", titleColor: "#5f6f6f" } } };
-const embed = (id, spec) => vegaEmbed("#" + id, { ...spec, ...VL, $schema: "https://vega.github.io/schema/vega-lite/v5.json", width: "container" }, { actions: false, renderer: "svg" });
+// Deferred scripts have run by the time this event fires.
+const chartsReady = new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve));
+const embed = async (id, spec) => { await chartsReady; return vegaEmbed("#" + id, { ...spec, ...VL, $schema: "https://vega.github.io/schema/vega-lite/v5.json", width: "container" }, { actions: false, renderer: "svg" }); };
 
 let D = {};
 const S = { from: "", to: "", channel: "All", device: "All" };
