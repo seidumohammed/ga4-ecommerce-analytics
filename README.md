@@ -103,7 +103,7 @@ pytest
 
 # 4. refresh the dashboard data and the lineage graph
 python src/export_dashboard_data.py
-dbt docs generate --static --profiles-dir . && cp target/static_index.html docs/lineage/index.html
+dbt docs generate --static --profiles-dir . && python src/slim_docs.py target/static_index.html docs/lineage
 ```
 
 Use `--days 30 --sessions-per-day 300` in step 1 for a quick run. To keep large files outside a synced folder, set
